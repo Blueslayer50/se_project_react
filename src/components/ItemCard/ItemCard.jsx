@@ -24,7 +24,11 @@ export default function ItemCard({
             onCardLike({ id: item._id, isLiked });
           }}
           aria-label="Like item"
-        />
+        >
+          <svg viewBox="0 0 24 24" className="item-card__like-icon">
+            <path d="M12 21s-7.5-4.6-10-9.1C.5 8.6 2.1 5 5.6 5c2 0 3.5 1.1 4.4 2.6C10.9 6.1 12.4 5 14.4 5 17.9 5 19.5 8.6 22 11.9 19.5 16.4 12 21 12 21z" />
+          </svg>
+        </button>
       )}
 
       <img src={item.imageUrl} alt={item.name} className="item-card__image" />
