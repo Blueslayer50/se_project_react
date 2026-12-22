@@ -28,7 +28,8 @@ import { getWeather, filterWeatherData } from "../../utils/WeatherApi";
 import CurrentTemperatureUnitContext from "../../contexts/CurrentTemperatureUnitContext";
 import CurrentUserContext from "../../contexts/CurrentUserContext";
 
-function ProtectedRoute({ isLoggedIn, children }) {
+function ProtectedRoute({ isLoggedIn, isChecking, children }) {
+  if (isChecking) return null;
   return isLoggedIn ? children : <Navigate to="/" />;
 }
 
@@ -49,6 +50,9 @@ function App() {
   const [selectedCard, setSelectedCard] = useState(null);
   const [cardToDelete, setCardToDelete] = useState(null);
   const [authError, setAuthError] = useState("");
+  const [isCheckingAuth, setIsCheckingAuth] = useState(() =>
+    Boolean(localStorage.getItem("jwt")),
+  );
 
   const [currentTemperatureUnit, setCurrentTemperatureUnit] = useState("F");
   const [isLoading, setIsLoading] = useState(false);
@@ -144,7 +148,8 @@ function App() {
       .catch(() => {
         setIsLoggedIn(false);
         setCurrentUser({});
-      });
+      })
+      .finally(() => setIsCheckingAuth(false));
   }, []);
 
   const handleSignOut = () => {
@@ -223,13 +228,9 @@ function App() {
       .then((data) => setWeatherData(filterWeatherData(data)))
       .catch(() => {});
 
-    const token = localStorage.getItem("jwt");
-
-    if (token) {
-      getItems(token)
-        .then((data) => setClothingItems([...data].reverse()))
-        .catch(() => {});
-    }
+    getItems()
+      .then((data) => setClothingItems([...data].reverse()))
+      .catch(() => {});
   }, []);
 
   return (
@@ -265,7 +266,10 @@ function App() {
                 <Route
                   path="/profile"
                   element={
-                    <ProtectedRoute isLoggedIn={isLoggedIn}>
+                    <ProtectedRoute
+                      isLoggedIn={isLoggedIn}
+                      isChecking={isCheckingAuth}
+                    >
                       <Profile
                         clothingItems={clothingItems.filter(
                           (item) => item.owner === currentUser._id,

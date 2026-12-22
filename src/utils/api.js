@@ -1,4 +1,5 @@
-const baseUrl = "http://localhost:3001";
+export const baseUrl =
+  import.meta.env.VITE_API_URL || "http://localhost:3001";
 
 export const checkResponse = async (res) => {
   if (!res.ok) {
@@ -11,12 +12,8 @@ export const checkResponse = async (res) => {
   }
 };
 
-export const getItems = (token) => {
-  return fetch(`${baseUrl}/items`, {
-    headers: {
-      authorization: `Bearer ${token}`,
-    },
-  }).then(checkResponse);
+export const getItems = () => {
+  return fetch(`${baseUrl}/items`).then(checkResponse);
 };
 
 export const addItem = ({ name, imageUrl, weather }, token) => {

@@ -1,6 +1,4 @@
-import { checkResponse } from "./api";
-
-const baseUrl = "http://localhost:3001";
+import { baseUrl, checkResponse } from "./api";
 
 export const signup = ({ name, avatar, email, password }) => {
   return fetch(`${baseUrl}/signup`, {
